@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Giao dịch</title>
+
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+
+    <div class="header">
+        <h2>Danh sách Giao dịch</h2>
+        <div class="nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="transactions.html" class="active">Giao dịch</a>
+            <a href="#" onclick="logout()">Đăng xuất</a>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <div class="box">
+            <h3>Thêm giao dịch mới</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Số tiền</label>
+                    <input type="number" id="amount" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label>Loại</label>
+                    <select id="type">
+                        <option value="Thu">Thu</option>
+                        <option value="Chi">Chi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Danh mục</label>
+                    <input type="text" id="category" placeholder="Ví dụ: Lương, Ăn uống...">
+                </div>
+                <div class="form-group">
+                    <label>Ngày</label>
+                    <input type="date" id="date">
+                </div>
+                <div class="form-group">
+                    <label>Ghi chú</label>
+                    <input type="text" id="note" placeholder="Ghi chú thêm">
+                </div>
+                <div class="form-group" style="justify-content: flex-end;">
+                    <button onclick="addTransaction()">Thêm giao dịch</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="box">
+            <h3>Lịch sử giao dịch</h3>
+            <div class="table-responsive">
+                <table id="transactionTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Số tiền</th>
+                            <th>Loại</th>
+                            <th>Danh mục</th>
+                            <th>Ngày</th>
+                            <th>Ghi chú</th>
+                            <th style="text-align: right;">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+<script>
+    // Check auth
+    const userStr = localStorage.getItem('user');
+    if (!userStr) {
+        window.location.href = 'login.html';
+    }
+    const user = JSON.parse(userStr);
+
+    async function loadTransactions() {
+        try {
+            const response = await fetch(`/api/transactions/${user.id}`);
+            if (response.ok) {
+                const transactions = await response.json();
+                const tbody = document.querySelector('#transactionTable tbody');
+                tbody.innerHTML = '';
+                transactions.forEach(t => {
+                    const row = document.createElement('tr');
+                    const dateObj = new Date(t.date);
+                    const dateStr = dateObj.toLocaleDateString('vi-VN');
+                    row.innerHTML = `
+                        <td>${t.id}</td>
+                        <td>${t.amount.toLocaleString('vi-VN')} VNĐ</td>
+                        <td style="color:${t.type === 'Thu' ? 'var(--success)' : 'var(--danger)'}; font-weight:bold;">${t.type}</td>
+                        <td>${t.category}</td>
+                        <td>${dateStr}</td>
+                        <td>${t.note || ''}</td>
+                        <td style="text-align: right;"><button class="btn-danger" onclick="deleteTransaction(${t.id})">Xóa</button></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    async function addTransaction() {
+        const amount = document.getElementById('amount').value;
+        const type = document.getElementById('type').value;
+        const category = document.getElementById('category').value;
+        const date = document.getElementById('date').value;
+        const note = document.getElementById('note').value;
+
+        if (!amount || !category) {
+            alert('Vui lòng nhập Số tiền và Danh mục');
+            return;
+        }
+
+        const data = {
+            amount: parseFloat(amount),
+            type: type,
+            category: category,
+            date: date ? new Date(date).toISOString() : null,
+            note: note
+        };
+
+        try {
+            const response = await fetch(`/api/transactions/${user.id}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (response.ok) {
+                alert('Thêm giao dịch thành công!');
+                loadTransactions();
+                // Reset form
+                document.getElementById('amount').value = '';
+                document.getElementById('category').value = '';
+                document.getElementById('note').value = '';
+                document.getElementById('date').value = '';
+            } else {
+                alert('Thêm giao dịch thất bại');
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    async function deleteTransaction(id) {
+        if (!confirm('Bạn có chắc chắn muốn xóa giao dịch này?')) return;
+        
+        try {
+            const response = await fetch(`/api/transactions/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (response.ok) {
+                alert('Đã xóa giao dịch');
+                loadTransactions();
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('user');
+        window.location.href = 'login.html';
+    }
+
+    loadTransactions();
+</script>
+
+</body>
+
+</html>

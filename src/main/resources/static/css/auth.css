@@ -1,0 +1,119 @@
+body {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    background-color: var(--card-bg);
+}
+
+.left {
+    width: 45%;
+    background: linear-gradient(135deg, var(--primary) 0%, #312e81 100%);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.left::before {
+    content: '';
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+    top: -100px;
+    left: -100px;
+    border-radius: 50%;
+}
+
+.left::after {
+    content: '';
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 70%);
+    bottom: -50px;
+    right: -50px;
+    border-radius: 50%;
+}
+
+.left h2 {
+    color: white;
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    z-index: 1;
+    text-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.left p {
+    color: rgba(255, 255, 255, 0.8);
+    margin-top: 1rem;
+    font-size: 1.125rem;
+    max-width: 80%;
+    z-index: 1;
+}
+
+.right {
+    width: 55%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--bg-color);
+}
+
+.form-container {
+    background: var(--card-bg);
+    width: 100%;
+    max-width: 420px;
+    padding: 3rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    animation: fadeIn 0.5s ease-out;
+}
+
+.form-container h2 {
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-main);
+    text-align: center;
+}
+
+.form-subtitle {
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 0.875rem;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+    body {
+        flex-direction: column;
+        overflow: auto;
+    }
+    .left {
+        width: 100%;
+        padding: 3rem 1rem;
+        min-height: 30vh;
+    }
+    .right {
+        width: 100%;
+        padding: 2rem 1rem;
+        min-height: 70vh;
+        align-items: flex-start;
+    }
+    .form-container {
+        box-shadow: none;
+        padding: 1.5rem;
+        background: transparent;
+    }
+}

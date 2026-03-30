@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+
+<body>
+
+<div class="left">
+    <h2>Quản Lý<br>Chi Tiêu</h2>
+    <p>Giải pháp thông minh để theo dõi ngân sách và kiểm soát tài chính cá nhân của bạn. Đơn giản, an toàn và hoàn toàn miễn phí.</p>
+</div>
+
+<div class="right">
+    <div class="form-container">
+        <h2>Xin chào!</h2>
+        <p class="form-subtitle">Đăng nhập để vào Dashboard của bạn</p>
+
+        <input type="text" id="email" placeholder="Email">
+        <input type="password" id="password" placeholder="Password">
+
+        <button onclick="login()">Đăng nhập</button>
+
+        <p class="text-center mt-4"><a href="register.html">Chưa có tài khoản? Đăng ký ngay</a></p>
+    </div>
+</div>
+
+<script>
+    async function login() {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        if (!email || !password) {
+            alert('Vui lòng nhập đầy đủ thông tin');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            if (response.ok) {
+                const user = await response.json();
+                localStorage.setItem('user', JSON.stringify(user));
+                window.location.href = 'dashboard.html';
+            } else {
+                const errorText = await response.text();
+                alert('Đăng nhập thất bại: ' + errorText);
+            }
+        } catch (error) {
+            console.error('Lỗi khi gọi API:', error);
+            alert('Không thể kết nối đến server.');
+        }
+    }
+</script>
+
+</body>
+</html>

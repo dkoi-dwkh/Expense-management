@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng ký</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+
+<body>
+
+<div class="left">
+    <h2>Quản Lý<br>Chi Tiêu</h2>
+    <p>Giải pháp thông minh để theo dõi ngân sách và kiểm soát tài chính cá nhân của bạn. Đơn giản, an toàn và hoàn toàn miễn phí.</p>
+</div>
+
+<div class="right">
+    <div class="form-container">
+        <h2>Tạo tài khoản</h2>
+        <p class="form-subtitle">Bắt đầu hành trình quản lý tài chính</p>
+
+        <input type="text" id="name" placeholder="Họ và tên">
+        <input type="text" id="gender" placeholder="Giới tính">
+        <input type="date" id="dob">
+        <input type="email" id="email" placeholder="Email">
+        <input type="text" id="address" placeholder="Địa chỉ">
+        <input type="password" id="password" placeholder="Password">
+        <input type="password" id="confirmPassword" placeholder="Xác nhận Password">
+
+        <button onclick="register()">Đăng ký tài khoản</button>
+        <p class="text-center mt-4"><a href="login.html">Đã có tài khoản? Đăng nhập lẹ</a></p>
+    </div>
+</div>
+
+<script>
+    async function register() {
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (!name || !email || !password) {
+            alert('Vui lòng nhập Họ tên, Email và Password');
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            alert('Mật khẩu xác nhận không khớp');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, password })
+            });
+
+            if (response.ok) {
+                alert('Đăng ký thành công!');
+                window.location.href = 'login.html';
+            } else {
+                const errorText = await response.text();
+                alert('Lỗi: ' + errorText);
+            }
+        } catch (error) {
+            console.error('Lỗi khi gọi API:', error);
+            alert('Không thể kết nối đến server.');
+        }
+    }
+</script>
+
+</body>
+</html>

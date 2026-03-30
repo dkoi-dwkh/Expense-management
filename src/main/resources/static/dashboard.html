@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+
+    <div class="header">
+        <h2>Dashboard Quản Lý Chi Tiêu</h2>
+        <div class="nav">
+            <a href="dashboard.html" class="active">Dashboard</a>
+            <a href="transactions.html">Giao dịch</a>
+            <a href="#" onclick="logout()">Đăng xuất</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="stats">
+            <div class="card">
+                <h3>Tổng thu</h3>
+                <p id="totalIncome">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Tổng chi</h3>
+                <p id="totalExpense">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Số dư</h3>
+                <p id="balance">0</p>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // Check auth
+    const userStr = localStorage.getItem('user');
+    if (!userStr) {
+        window.location.href = 'login.html';
+    }
+    const user = JSON.parse(userStr);
+
+    document.querySelector('.header h2').innerText = `Dashboard của ${user.name}`;
+
+    async function loadStats() {
+        try {
+            const response = await fetch(`/api/transactions/stats/${user.id}`);
+            if (response.ok) {
+                const stats = await response.json();
+                document.getElementById('totalIncome').innerText = stats.totalIncome.toLocaleString('vi-VN') + ' VNĐ';
+                document.getElementById('totalExpense').innerText = stats.totalExpense.toLocaleString('vi-VN') + ' VNĐ';
+                document.getElementById('balance').innerText = stats.balance.toLocaleString('vi-VN') + ' VNĐ';
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('user');
+        window.location.href = 'login.html';
+    }
+
+    loadStats();
+</script>
+
+</body>
+
+</html>
